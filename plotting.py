@@ -1,8 +1,12 @@
+import atexit
+
 import matplotlib.pyplot as plt
 import numpy as np
 import sys
 
 argv = sys.argv
+
+atexit.register(plt.close, 'all')
 
 filename = argv[1] if len(argv) > 1 else 'data.csv'
 # print (argv)
@@ -18,12 +22,15 @@ def plot_data(lines):
     isDashed = False
     function_plot = False
     scatter_plot = False
+    curve_plot = False
     if "dashed" in metadata:
         isDashed = True
     if "function_plot" in metadata:
         function_plot = True
     if "scatter_plot" in metadata:
         scatter_plot = True
+    if "curve_plot" in metadata:
+        curve_plot = True
     name = "Data"
     for item in metadata:
         if item.startswith("name:"):
@@ -43,6 +50,11 @@ def plot_data(lines):
     if scatter_plot:
         plt.errorbar(x, y, xerr=x_errs, yerr=y_errs, fmt='o', label=name, capsize=3)
     elif function_plot:
+        if isDashed:
+            plt.plot(x, y, 'r--', label=name)
+        else:
+            plt.plot(x, y, 'b-', label=name)
+    elif curve_plot:
         if isDashed:
             plt.plot(x, y, 'r--', label=name)
         else:
