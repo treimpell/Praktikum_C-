@@ -43,6 +43,21 @@ namespace figure {
             std::vector<std::pair<double, double>> errorBars; // Vector to store the error bars for each point (xError, yError)
             std::string name; // Name of the scatter plot
     };
+    
+    class CurvePlot2D {
+        public:
+            CurvePlot2D() = default; // Default constructor
+            CurvePlot2D(const std::function<std::pair<double, double>(double)>& function, double tMin, double tMax, size_t numPoints); // Constructor to initialize the 2D curve plot with a function
+            void generateData(const std::function<std::pair<double, double>(double)>& function, double tMin, double tMax, size_t numPoints); // Function to generate data points for the 2D curve plot
+            void saveToFile(const std::string& filename) const; // Function to save the 2D curve plot points to a file
+            void saveToFile(std::ofstream& outFile) const; // Function to save the 2D curve plot points to a provided output file stream
+            void setName(const std::string& name); // Function to set the name of the 2D curve plot
+            std::string getName() const; // Function to get the name of the 2D curve plot
+        private:
+            std::vector<std::pair<double, double>> points; // Vector to store the 2D curve plot points (x, y)
+            std::string name; // Name of the 2D curve plot
+
+    };
 
     class Figure {
         public:
@@ -52,6 +67,7 @@ namespace figure {
             void setName(const std::string& name); // Function to set the name of the figure
             void addFunctionPlot(const FunctionPlot& plot); // Function to add a FunctionPlot to the figure
             void addScatterPlot(const ScatterPlot& plot); // Function to add a ScatterPlot to the figure
+            void addCurvePlot(const CurvePlot2D& plot); // Function to add a CurvePlot2D to the figure
             void setXLabel(const std::string& label); // Function to set the label for the x-axis
             void setYLabel(const std::string& label); // Function to set the label for the y-axis
             std::string getXLabel() const; // Function to get the label for the x-axis
@@ -64,6 +80,7 @@ namespace figure {
         private:
             std::vector<FunctionPlot> functionPlots; // Vector to store all FunctionPlots in the figure
             std::vector<ScatterPlot> scatterPlots; // Vector to store all ScatterPlots in the figure
+            std::vector<CurvePlot2D> curvePlots; // Vector to store all CurvePlots in the figure
             std::string name; // Name of the figure
             std::string xLabel; // Label for the x-axis
             std::string yLabel; // Label for the y-axis

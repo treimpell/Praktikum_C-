@@ -75,7 +75,48 @@ namespace figure {
         return name;
     }
 
+    CurvePlot2D::CurvePlot2D(const std::function<std::pair<double, double>(double)>& function, double tMin, double tMax, size_t numPoints)
+        : points({}) {
+        generateData(function, tMin, tMax, numPoints);
+    }
 
+    void CurvePlot2D::generateData(const std::function<std::pair<double, double>(double)>& function, double tMin, double tMax, size_t numPoints) {
+        points.clear();
+        double step = (tMax - tMin) / (numPoints - 1);
+        for (size_t i = 0; i < numPoints; i++) {
+            double t = tMin + i * step;
+            std::pair<double, double> curvePoint = function(t);
+            points.emplace_back(curvePoint.first, curvePoint.second);
+        }
+    }
+
+    void CurvePlot2D::saveToFile(const std::string& filename) const {
+        std::string trueFilename = filename;
+        std::ofstream outFile(trueFilename);
+        if (!outFile) {
+            std::cerr << "Error opening file: " << trueFilename << std::endl;
+            return;
+        }
+        outFile << "curve_plot,name:" << name;
+
+        outFile << "\n"; // Add a newline after the header
+
+        for (const auto& point : points) {
+            outFile << point.first << " 0 " << point.second << " 0 \n";
+        }
+        outFile << "---\n"; // Add a newline after the data
+    }
+
+    void CurvePlot2D::saveToFile(std::ofstream& outFile) const {
+        outFile << "curve_plot,name:" << name;
+
+        outFile << "\n"; // Add a newline after the header
+
+        for (const auto& point : points) {
+            outFile << point.first << " 0 " << point.second << " 0 \n";
+        }
+        outFile << "---\n"; // Add a newline after the data
+    }
 
     ScatterPlot::ScatterPlot(const std::vector<std::pair<double, double>>& points)
         : points(points), errorBars({}) {
@@ -152,6 +193,10 @@ namespace figure {
         scatterPlots.push_back(plot);
     }
 
+    void Figure::addCurvePlot(const CurvePlot2D& plot) {
+        curvePlots.push_back(plot);
+    }
+
     void Figure::saveToFile(const std::string& filename) const {
         std::string trueFilename = filename;
         std::ofstream outFile(trueFilename);
@@ -167,6 +212,9 @@ namespace figure {
             plot.saveToFile(outFile);
         }
         for (const auto& plot : scatterPlots) {
+            plot.saveToFile(outFile);
+        }
+        for (const auto& plot : curvePlots) {
             plot.saveToFile(outFile);
         }
     }
